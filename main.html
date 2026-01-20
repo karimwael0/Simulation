@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federated IoT Security System - Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .control-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 10px;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .device-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .device-card:hover {
+            border-color: #2a5298;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .device-card.active {
+            border-color: #2ecc71;
+            background: #e8f8f5;
+        }
+
+        .device-icon {
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .device-name {
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .device-status {
+            text-align: center;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .attack-buttons {
+            display: grid;
+            gap: 10px;
+        }
+
+        .attack-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .attack-btn:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .attack-btn.ddos {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .attack-btn.mirai {
+            background: linear-gradient(135deg, #8e44ad, #71368a);
+            color: white;
+        }
+
+        .attack-btn.spoofing {
+            background: linear-gradient(135deg, #f39c12, #d68910);
+            color: white;
+        }
+
+        .attack-btn.recon {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .attack-btn.web {
+            background: linear-gradient(135deg, #e67e22, #ca6f1e);
+            color: white;
+        }
+
+        .attack-btn.benign {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .visualization-area {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .network-topology {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .federated-server {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            box-shadow: 0 8px 20px rgba(30, 60, 114, 0.4);
+            z-index: 10;
+        }
+
+        .iot-device {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s;
+        }
+
+        .iot-device.transmitting {
+            border-color: #2ecc71;
+            animation: pulse 1s infinite;
+        }
+
+        .iot-device.under-attack {
+            border-color: #e74c3c;
+            animation: alert 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+        }
+
+        @keyframes alert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); }
+        }
+
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: #ddd;
+            transform-origin: left center;
+            transition: all 0.3s;
+        }
+
+        .connection-line.active {
+            background: #2ecc71;
+            box-shadow: 0 0 10px #2ecc71;
+        }
+
+        .connection-line.attack {
+            background: #e74c3c;
+            box-shadow: 0 0 10px #e74c3c;
+            animation: flow 1s infinite;
+        }
+
+        @keyframes flow {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .detection-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-box {
+            display: none;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-box.threat {
+            background: #ffe6e6;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .alert-box.safe {
+            background: #e8f8f5;
+            border-left: 5px solid #2ecc71;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .alert-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .alert-title.threat {
+            color: #e74c3c;
+        }
+
+        .alert-title.safe {
+            color: #2ecc71;
+        }
+
+        .confidence-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .confidence-badge.high {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .confidence-badge.safe {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .xai-explanation {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .xai-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .feature-importance {
+            margin-top: 10px;
+        }
+
+        .feature-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .feature-name {
+            width: 150px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .feature-progress {
+            flex: 1;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+
+        .feature-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+            transition: width 1s ease-out;
+        }
+
+        .feature-value {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .fl-process {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .fl-step {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .fl-step.active {
+            opacity: 1;
+            background: #e8f4f8;
+            box-shadow: 0 2px 8px rgba(42, 82, 152, 0.2);
+        }
+
+        .fl-step.complete {
+            opacity: 1;
+            background: #e8f8f5;
+        }
+
+        .fl-step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2a5298;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .fl-step.complete .fl-step-number {
+            background: #2ecc71;
+        }
+
+        .fl-step-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .fl-step-status {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #1e3c72;
+            transition: color 0.3s;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn.reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .control-btn.reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .control-btn.export {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .control-btn.export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .history-chart {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 200px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin-top: 15px;
+        }
+
+        .chart-bar {
+            display: inline-block;
+            background: linear-gradient(180deg, #2ecc71, #27ae60);
+            margin: 0 2px;
+            width: 20px;
+            vertical-align: bottom;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.1);
+        }
+
+        .chart-bar.threat {
+            background: linear-gradient(180deg, #e74c3c, #c0392b);
+        }
+
+        .device-stats {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .device-stats.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Federated Deep Learning for IoT Security</h1>
+            <p>Privacy-Preserving Intrusion Detection System - Simulation</p>
+            <p style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">
+                MSA University | Hybrid 1D CNN-LSTM Architecture + XAI | CICIoT2023 Dataset
+            </p>
+            <p style="font-size: 0.75em; margin-top: 8px; opacity: 0.7;">
+                💡 Keyboard Shortcuts: 1-4 (Select Device) | Ctrl+R (Reset) | Ctrl+E (Export)
+            </p>
+        </div>
+
+        <div class="main-content">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <h2 class="section-title">🏠 Smart Home Network</h2>
+                
+                <div class="device-grid">
+                    <div class="device-card" id="device1" onclick="selectDevice(1)">
+                        <div class="device-icon">📱</div>
+                        <div class="device-name">Smart Phone</div>
+                        <div class="device-status">Active</div>
+                    </div>
+                    <div class="device-card" id="device2" onclick="selectDevice(2)">
+                        <div class="device-icon">💡</div>
+                        <div class="device-name">Smart Bulb</div>
+                        <div class="device-status">Active</div>
+                    </div>
+                    <div class="device-card" id="device3" onclick="selectDevice(3)">
+                        <div class="device-icon">📷</div>
+                        <div class="device-name">Security Cam</div>
+                        <div class="device-status">Active</div>
+                    </div>
+                    <div class="device-card" id="device4" onclick="selectDevice(4)">
+                        <div class="device-icon">🔒</div>
+                        <div class="device-name">Smart Lock</div>
+                        <div class="device-status">Active</div>
+                    </div>
+                </div>
+
+                <h2 class="section-title">⚠️ Simulate Network Traffic</h2>
+                
+                <div style="margin-bottom: 15px; padding: 12px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #f39c12;">
+                    <strong>💡 Tip:</strong> Select a device for single-device attack, or use buttons below for network-wide scenarios
+                </div>
+
+                <div class="attack-buttons">
+                    <button class="attack-btn benign" onclick="simulateTraffic('benign')">
+                        <span>✅ Normal Traffic</span>
+                        <span>→</span>
+                    </button>
+                    <button class="attack-btn ddos" onclick="simulateTraffic('ddos')">
+                        <span>💥 DDoS Attack</span>
+                        <span>→</span>
+                    </button>
+                    <button class="attack-btn mirai" onclick="simulateTraffic('mirai')">
+                        <span>🤖 Mirai Botnet</span>
+                        <span>→</span>
+                    </button>
+                    <button class="attack-btn spoofing" onclick="simulateTraffic('spoofing')">
+                        <span>🎭 Spoofing</span>
+                        <span>→</span>
+                    </button>
+                    <button class="attack-btn recon" onclick="simulateTraffic('recon')">
+                        <span>🔍 Reconnaissance</span>
+                        <span>→</span>
+                    </button>
+                    <button class="attack-btn web" onclick="simulateTraffic('web')">
+                        <span>🌐 Web Attack</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button onclick="networkWideAttack()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #c0392b, #e74c3c); color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 1.1em; cursor: pointer; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);">
+                        🚨 SIMULATE NETWORK-WIDE BOTNET ATTACK
+                    </button>
+                </div>
+
+                <div style="margin-top: 25px; padding: 15px; background: white; border-radius: 10px;">
+                    <h3 style="margin-bottom: 10px; color: #1e3c72;">📊 System Stats</h3>
+                    <div style="display: grid; gap: 8px; font-size: 0.9em;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Active Devices:</span>
+                            <strong id="activeDevices">4</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>FL Rounds:</span>
+                            <strong id="flRounds">0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Threats Blocked:</span>
+                            <strong id="threatsBlocked" style="color: #e74c3c;">0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Model Accuracy:</span>
+                            <strong id="modelAccuracy" style="color: #2ecc71;">91.2%</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Total Packets:</span>
+                            <strong id="totalPackets" style="color: #3498db;">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="device-stats" id="deviceStats">
+                    <h3 style="margin-bottom: 10px; color: #1e3c72;">📱 Device Statistics</h3>
+                    <div id="deviceStatsContent"></div>
+                </div>
+
+                <div class="control-buttons">
+                    <button class="control-btn reset" onclick="resetSimulation()">🔄 Reset</button>
+                    <button class="control-btn export" onclick="exportData()">💾 Export Data</button>
+                </div>
+            </div>
+
+            <!-- Visualization Area -->
+            <div class="visualization-area">
+                <h2 class="section-title">🌐 Network Topology & Federated Learning</h2>
+                
+                <div class="network-topology" id="topology">
+                    <div class="federated-server">🖥️</div>
+                    
+                    <!-- IoT Devices positioned around server -->
+                    <div class="iot-device" id="viz-device1" style="top: 10%; left: 10%;">📱</div>
+                    <div class="iot-device" id="viz-device2" style="top: 10%; right: 10%;">💡</div>
+                    <div class="iot-device" id="viz-device3" style="bottom: 10%; left: 10%;">📷</div>
+                    <div class="iot-device" id="viz-device4" style="bottom: 10%; right: 10%;">🔒</div>
+                    
+                    <!-- Connection lines (added dynamically) -->
+                    <canvas id="connectionCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></canvas>
+                </div>
+
+                <!-- Detection Results -->
+                <div class="detection-panel">
+                    <h3 style="margin-bottom: 15px; color: #1e3c72;">🔍 Detection Results</h3>
+                    
+                    <div id="alertContainer">
+                        <div style="text-align: center; padding: 40px; color: #999;">
+                            <p style="font-size: 3em; margin-bottom: 15px;">🎯</p>
+                            <p style="font-size: 1.2em;">Monitoring network traffic...</p>
+                            <p style="margin-top: 10px;">Simulate an attack to see detection in action</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Federated Learning Process -->
+                <div class="fl-process">
+                    <h3 style="margin-bottom: 15px; color: #1e3c72;">🔄 Federated Learning Cycle</h3>
+                    
+                    <div class="fl-step" id="fl-step1">
+                        <div class="fl-step-number">1</div>
+                        <div class="fl-step-text">Local Data Collection & Preprocessing</div>
+                        <div class="fl-step-status">Ready</div>
+                    </div>
+                    <div class="fl-step" id="fl-step2">
+                        <div class="fl-step-number">2</div>
+                        <div class="fl-step-text">1D CNN Feature Extraction</div>
+                        <div class="fl-step-status">Waiting</div>
+                    </div>
+                    <div class="fl-step" id="fl-step3">
+                        <div class="fl-step-number">3</div>
+                        <div class="fl-step-text">LSTM Temporal Modeling</div>
+                        <div class="fl-step-status">Waiting</div>
+                    </div>
+                    <div class="fl-step" id="fl-step4">
+                        <div class="fl-step-number">4</div>
+                        <div class="fl-step-text">Local Model Training (Private Data)</div>
+                        <div class="fl-step-status">Waiting</div>
+                    </div>
+                    <div class="fl-step" id="fl-step5">
+                        <div class="fl-step-number">5</div>
+                        <div class="fl-step-text">Encrypted Model Update Upload</div>
+                        <div class="fl-step-status">Waiting</div>
+                    </div>
+                    <div class="fl-step" id="fl-step6">
+                        <div class="fl-step-number">6</div>
+                        <div class="fl-step-text">Global Model Aggregation (FedAvg)</div>
+                        <div class="fl-step-status">Waiting</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #1e3c72;">📈 System Performance Metrics</h2>
+            <div class="stats-dashboard">
+                <div class="stat-box">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value" id="dashboardAccuracy">91.2%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" id="inferenceTime">83ms</div>
+                    <div class="stat-label">Inference Time</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">🔒</div>
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Privacy</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value">33</div>
+                    <div class="stat-label">Attack Types</div>
+                </div>
+            </div>
+
+            <!-- History Chart -->
+            <div class="history-chart">
+                <h3 style="margin-bottom: 15px; color: #1e3c72;">📊 Detection History (Last 20 Events)</h3>
+                <div class="chart-container" id="historyChart">
+                    <div style="text-align: center; padding: 60px; color: #999;">
+                        <p>No detection events yet. Simulate traffic to see history.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+        </div>
+
+        <!-- Tooltip -->
+        <div class="tooltip" id="tooltip"></div>
+
+        <div style="background: #2c3e50; color: white; text-align: center; padding: 20px;">
+            <p><strong>MSA University - CSE Department</strong></p>
+            <p style="margin-top: 10px; opacity: 0.8;">
+                Dataset: CICIoT2023 (46M records) | Architecture: Hybrid 1D CNN-LSTM + XAI
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let selectedDevice = null;
+        let flRoundCount = 0;
+        let threatsCount = 0;
+        let totalPackets = 0;
+        let detectionHistory = [];
+        let deviceStats = {
+            1: { name: 'Smart Phone', attacks: 0, packets: 0, lastActivity: null },
+            2: { name: 'Smart Bulb', attacks: 0, packets: 0, lastActivity: null },
+            3: { name: 'Security Cam', attacks: 0, packets: 0, lastActivity: null },
+            4: { name: 'Smart Lock', attacks: 0, packets: 0, lastActivity: null }
+        };
+        let canvas, ctx;
+        let connectionLines = [];
+
+        // Attack scenarios with detailed information
+        const scenarios = {
+            benign: {
+                name: 'Normal Traffic',
+                threat: false,
+                confidence: 98.5,
+                metrics: {
+                    packets: 1523,
+                    duration: '2.3s',
+                    protocol: 'TCP/HTTPS'
+                },
+                features: {
+                    'Flow Duration': 45,
+                    'Packet Rate': 25,
+                    'SYN Flags': 15,
+                    'Header Length': 10,
+                    'Protocol Type': 5
+                },
+                explanation: 'Normal traffic pattern detected. All metrics within expected ranges for legitimate smart home communication. No suspicious behavior observed in packet flow, timing, or header characteristics.'
+            },
+            ddos: {
+                name: 'DDoS Attack',
+                threat: true,
+                confidence: 94.8,
+                metrics: {
+                    packets: 125847,
+                    duration: '0.8s',
+                    protocol: 'TCP/UDP Flood'
+                },
+                features: {
+                    'Packet Rate': 95,
+                    'SYN Flags': 88,
+                    'Flow Duration': 75,
+                    'Drate': 82,
+                    'RST Flags': 45
+                },
+                explanation: 'CRITICAL: Distributed Denial of Service attack detected! Extremely high packet rate (125K packets in 0.8s) combined with elevated SYN flag count indicates coordinated flooding attempt. Multiple source IPs detected with identical attack patterns. Immediate mitigation recommended.'
+            },
+            mirai: {
+                name: 'Mirai Botnet',
+                threat: true,
+                confidence: 92.3,
+                metrics: {
+                    packets: 8462,
+                    duration: '15.2s',
+                    protocol: 'TCP/Telnet'
+                },
+                features: {
+                    'Protocol Type': 92,
+                    'Flow Duration': 85,
+                    'SYN Flags': 78,
+                    'Packet Rate': 68,
+                    'Header Length': 55
+                },
+                explanation: 'CRITICAL: Mirai botnet infection detected! Characteristic telnet brute-force pattern identified with default credential attempts. Device attempting to scan local network for vulnerable IoT devices. Command & Control (C2) communication signatures present. Immediate device isolation required.'
+            },
+            spoofing: {
+                name: 'IP Spoofing',
+                threat: true,
+                confidence: 89.7,
+                metrics: {
+                    packets: 3247,
+                    duration: '5.4s',
+                    protocol: 'TCP/IP'
+                },
+                features: {
+                    'Srate': 88,
+                    'Protocol Type': 82,
+                    'Header Length': 76,
+                    'ACK Flags': 65,
+                    'Flow Duration': 42
+                },
+                explanation: 'WARNING: IP spoofing attack detected! Source IP address inconsistencies and anomalous packet header patterns indicate address manipulation. Attacker attempting to bypass authentication or frame another device. Session hijacking attempt likely in progress.'
+            },
+            recon: {
+                name: 'Reconnaissance',
+                threat: true,
+                confidence: 87.4,
+                metrics: {
+                    packets: 1842,
+                    duration: '45.7s',
+                    protocol: 'ICMP/TCP'
+                },
+                features: {
+                    'Protocol Type': 85,
+                    'Srate': 72,
+                    'Flow Duration': 68,
+                    'Packet Rate': 55,
+                    'SYN Flags': 45
+                },
+                explanation: 'WARNING: Network reconnaissance detected! Systematic port scanning and service enumeration in progress. Attacker gathering intelligence about network topology, open ports, and running services. This typically precedes a targeted attack. Enhanced monitoring activated.'
+            },
+            web: {
+                name: 'Web-Based Attack',
+                threat: true,
+                confidence: 91.6,
+                metrics: {
+                    packets: 5623,
+                    duration: '8.3s',
+                    protocol: 'HTTP/HTTPS'
+                },
+                features: {
+                    'Header Length': 92,
+                    'Protocol Type': 85,
+                    'Flow Duration': 72,
+                    'Packet Rate': 65,
+                    'Srate': 48
+                },
+                explanation: 'WARNING: Web-based exploit detected! Malformed HTTP requests with suspicious payload patterns indicate SQL injection or XSS attempt. Unusual header lengths and encoded data suggest attack payload. Web application firewall rules triggered on smart home hub interface.'
+            }
+        };
+
+        function selectDevice(deviceNum) {
+            // Remove active class from all devices
+            document.querySelectorAll('.device-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Add active class to selected device
+            document.getElementById(`device${deviceNum}`).classList.add('active');
+            selectedDevice = deviceNum;
+            
+            // Show device stats
+            showDeviceStats(deviceNum);
+            
+            // Redraw connections
+            drawConnections();
+        }
+
+        function showDeviceStats(deviceNum) {
+            const stats = deviceStats[deviceNum];
+            const statsContent = `
+                <div style="display: grid; gap: 10px; font-size: 0.9em;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Device Name:</span>
+                        <strong>${stats.name}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Attacks Detected:</span>
+                        <strong style="color: #e74c3c;">${stats.attacks}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Total Packets:</span>
+                        <strong style="color: #3498db;">${stats.packets.toLocaleString()}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Last Activity:</span>
+                        <strong>${stats.lastActivity || 'None'}</strong>
+                    </div>
+                </div>
+            `;
+            document.getElementById('deviceStatsContent').innerHTML = statsContent;
+            document.getElementById('deviceStats').classList.add('show');
+        }
+
+        function drawConnections() {
+            if (!ctx) return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const topology = document.getElementById('topology');
+            const server = document.querySelector('.federated-server');
+            const devices = document.querySelectorAll('.iot-device');
+            
+            if (!server || devices.length === 0) return;
+            
+            const serverRect = server.getBoundingClientRect();
+            const topologyRect = topology.getBoundingClientRect();
+            
+            const serverX = serverRect.left - topologyRect.left + serverRect.width / 2;
+            const serverY = serverRect.top - topologyRect.top + serverRect.height / 2;
+            
+            devices.forEach((device, index) => {
+                const deviceRect = device.getBoundingClientRect();
+                const deviceX = deviceRect.left - topologyRect.left + deviceRect.width / 2;
+                const deviceY = deviceRect.top - topologyRect.top + deviceRect.height / 2;
+                
+                // Determine line color based on device state
+                let lineColor = '#ddd';
+                let lineWidth = 2;
+                
+                if (device.classList.contains('under-attack')) {
+                    lineColor = '#e74c3c';
+                    lineWidth = 3;
+                } else if (device.classList.contains('transmitting')) {
+                    lineColor = '#2ecc71';
+                    lineWidth = 3;
+                } else if (selectedDevice && index + 1 === selectedDevice) {
+                    lineColor = '#3498db';
+                    lineWidth = 2.5;
+                }
+                
+                // Draw line
+                ctx.beginPath();
+                ctx.moveTo(deviceX, deviceY);
+                ctx.lineTo(serverX, serverY);
+                ctx.strokeStyle = lineColor;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+                
+                // Add animated pulse for active connections
+                if (device.classList.contains('transmitting') || device.classList.contains('under-attack')) {
+                    ctx.beginPath();
+                    ctx.moveTo(deviceX, deviceY);
+                    ctx.lineTo(serverX, serverY);
+                    ctx.strokeStyle = lineColor;
+                    ctx.lineWidth = lineWidth + 2;
+                    ctx.globalAlpha = 0.3;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+            });
+        }
+
+        function updateHistoryChart() {
+            const chartContainer = document.getElementById('historyChart');
+            if (detectionHistory.length === 0) {
+                chartContainer.innerHTML = '<div style="text-align: center; padding: 60px; color: #999;"><p>No detection events yet. Simulate traffic to see history.</p></div>';
+                return;
+            }
+            
+            const maxHeight = 180;
+            const last20 = detectionHistory.slice(-20);
+            const maxValue = Math.max(...last20.map(h => h.packets), 1);
+            
+            chartContainer.innerHTML = last20.map((event, index) => {
+                const height = (event.packets / maxValue) * maxHeight;
+                const isThreat = event.threat;
+                return `<div class="chart-bar ${isThreat ? 'threat' : ''}" 
+                            style="height: ${height}px;" 
+                            title="${event.name} - ${event.packets} packets - ${event.time}"
+                            onmouseover="showTooltip(event, '${event.name}\\n${event.packets} packets\\n${event.time}')"
+                            onmouseout="hideTooltip()"></div>`;
+            }).join('');
+        }
+
+        function showTooltip(event, text) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.textContent = text;
+            tooltip.style.left = event.pageX + 10 + 'px';
+            tooltip.style.top = event.pageY + 10 + 'px';
+            tooltip.classList.add('show');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('show');
+        }
+
+        async function simulateTraffic(type) {
+            const scenario = scenarios[type];
+            
+            // Show network activity
+            const affectedDevices = [];
+            if (selectedDevice) {
+                const device = document.getElementById(`viz-device${selectedDevice}`);
+                device.classList.add(scenario.threat ? 'under-attack' : 'transmitting');
+                affectedDevices.push(selectedDevice);
+            } else {
+                // Activate all devices if none selected
+                document.querySelectorAll('.iot-device').forEach((device, index) => {
+                    device.classList.add(scenario.threat ? 'under-attack' : 'transmitting');
+                    affectedDevices.push(index + 1);
+                });
+            }
+
+            // Update device stats
+            affectedDevices.forEach(deviceNum => {
+                deviceStats[deviceNum].packets += scenario.metrics.packets;
+                deviceStats[deviceNum].lastActivity = new Date().toLocaleTimeString();
+                if (scenario.threat) {
+                    deviceStats[deviceNum].attacks++;
+                }
+            });
+
+            // Refresh device stats display if a device is selected
+            if (selectedDevice) {
+                showDeviceStats(selectedDevice);
+            }
+
+            // Update total packets
+            totalPackets += scenario.metrics.packets;
+            document.getElementById('totalPackets').textContent = totalPackets.toLocaleString();
+
+            // Redraw connections
+            drawConnections();
+            
+            // Animate FL steps
+            await animateFLSteps();
+
+            // Show detection results
+            showDetectionResults(scenario);
+
+            // Add to history
+            detectionHistory.push({
+                name: scenario.name,
+                threat: scenario.threat,
+                packets: scenario.metrics.packets,
+                time: new Date().toLocaleTimeString(),
+                confidence: scenario.confidence
+            });
+            updateHistoryChart();
+
+            // Update stats
+            if (scenario.threat) {
+                threatsCount++;
+                document.getElementById('threatsBlocked').textContent = threatsCount;
+            }
+            flRoundCount++;
+            document.getElementById('flRounds').textContent = flRoundCount;
+
+            // Update accuracy dynamically (simulate improvement)
+            const currentAccuracy = parseFloat(document.getElementById('modelAccuracy').textContent);
+            const newAccuracy = Math.min(99.5, currentAccuracy + (scenario.threat ? 0.1 : 0.05));
+            document.getElementById('modelAccuracy').textContent = newAccuracy.toFixed(1) + '%';
+            document.getElementById('dashboardAccuracy').textContent = newAccuracy.toFixed(1) + '%';
+
+            // Update inference time (simulate variation)
+            const baseTime = 83;
+            const variation = Math.random() * 20 - 10;
+            const newTime = Math.round(baseTime + variation);
+            document.getElementById('inferenceTime').textContent = newTime + 'ms';
+
+            // Redraw connections periodically while active
+            const connectionInterval = setInterval(drawConnections, 100);
+
+            // Clear network activity after delay
+            setTimeout(() => {
+                document.querySelectorAll('.iot-device').forEach(device => {
+                    device.classList.remove('under-attack', 'transmitting');
+                });
+                clearInterval(connectionInterval);
+                drawConnections();
+            }, 3000);
+        }
+
+        async function animateFLSteps() {
+            const steps = ['fl-step1', 'fl-step2', 'fl-step3', 'fl-step4', 'fl-step5', 'fl-step6'];
+            const times = [400, 350, 400, 500, 300, 400];
+            
+            for (let i = 0; i < steps.length; i++) {
+                const step = document.getElementById(steps[i]);
+                step.classList.add('active');
+                step.querySelector('.fl-step-status').textContent = 'Processing...';
+                
+                await new Promise(resolve => setTimeout(resolve, times[i]));
+                
+                step.classList.remove('active');
+                step.classList.add('complete');
+                step.querySelector('.fl-step-status').textContent = 'Complete';
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            // Reset after a delay
+            setTimeout(() => {
+                steps.forEach(stepId => {
+                    const step = document.getElementById(stepId);
+                    step.classList.remove('complete');
+                    step.querySelector('.fl-step-status').textContent = 'Ready';
+                });
+            }, 2000);
+        }
+
+        function showDetectionResults(scenario) {
+            const alertHTML = `
+                <div class="alert-box ${scenario.threat ? 'threat' : 'safe'} show">
+                    <div class="alert-header">
+                        <div class="alert-title ${scenario.threat ? 'threat' : 'safe'}">
+                            ${scenario.threat ? '⚠️ THREAT DETECTED' : '✅ TRAFFIC NORMAL'}
+                        </div>
+                        <div class="confidence-badge ${scenario.threat ? 'high' : 'safe'}">
+                            ${scenario.confidence}% Confidence
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <strong>${scenario.name}</strong>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">${scenario.metrics.packets}</div>
+                            <div class="metric-label">Packets</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">${scenario.metrics.duration}</div>
+                            <div class="metric-label">Duration</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">${scenario.metrics.protocol}</div>
+                            <div class="metric-label">Protocol</div>
+                        </div>
+                    </div>
+
+                    <div class="xai-explanation">
+                        <div class="xai-title">🔍 XAI Explanation (SHAP Analysis):</div>
+                        <p style="line-height: 1.6; margin-bottom: 10px;">${scenario.explanation}</p>
+                        
+                        <div class="feature-importance">
+                            <strong style="display: block; margin-bottom: 10px;">Top Contributing Features:</strong>
+                            ${Object.entries(scenario.features).map(([name, value]) => `
+                                <div class="feature-bar">
+                                    <div class="feature-name">${name}</div>
+                                    <div class="feature-progress">
+                                        <div class="feature-fill" style="width: ${value}%"></div>
+                                    </div>
+                                    <div class="feature-value">${value}%</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${scenario.threat ? `
+                        <div style="margin-top: 15px; padding: 12px; background: #fff; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                            <strong style="color: #e74c3c;">🛡️ Recommended Actions:</strong>
+                            <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                                <li>Traffic blocked automatically by FL-IDS</li>
+                                <li>Administrator alert sent</li>
+                                <li>Device quarantine initiated</li>
+                                <li>Incident logged for analysis</li>
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            document.getElementById('alertContainer').innerHTML = alertHTML;
+
+            // Animate feature bars
+            setTimeout(() => {
+                document.querySelectorAll('.feature-fill').forEach(fill => {
+                    const width = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(() => {
+                        fill.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        }
+
+        // Network-wide attack simulation
+        async function networkWideAttack() {
+            // Deselect any individual device
+            selectedDevice = null;
+            document.querySelectorAll('.device-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById('deviceStats').classList.remove('show');
+
+            // Show all devices under attack
+            const scenario = scenarios['mirai']; // Use Mirai as it's a botnet attack
+            
+            // Make all devices show attack animation
+            document.querySelectorAll('.iot-device').forEach(device => {
+                device.classList.add('under-attack');
+            });
+
+            // Update all device stats
+            const packetCount = 487234;
+            Object.keys(deviceStats).forEach(deviceNum => {
+                deviceStats[deviceNum].packets += packetCount;
+                deviceStats[deviceNum].attacks++;
+                deviceStats[deviceNum].lastActivity = new Date().toLocaleTimeString();
+            });
+
+            totalPackets += packetCount;
+            document.getElementById('totalPackets').textContent = totalPackets.toLocaleString();
+
+            // Redraw connections
+            drawConnections();
+            const connectionInterval = setInterval(drawConnections, 100);
+
+            // Animate FL steps
+            await animateFLSteps();
+
+            // Create network-wide attack scenario
+            const networkScenario = {
+                name: 'Network-Wide Botnet Attack',
+                threat: true,
+                confidence: 96.3,
+                metrics: {
+                    packets: packetCount,
+                    duration: '12.4s',
+                    protocol: 'Multi-Protocol Flood'
+                },
+                features: {
+                    'Packet Rate': 98,
+                    'Protocol Diversity': 92,
+                    'SYN Flags': 87,
+                    'Flow Duration': 81,
+                    'Coordinated Timing': 95
+                },
+                explanation: 'CRITICAL NETWORK-WIDE THREAT! Coordinated botnet attack detected across ALL smart home devices simultaneously. Characteristics include: (1) Multiple compromised devices acting in concert, (2) Synchronized attack patterns indicating central command & control, (3) All 4 IoT devices showing identical malicious signatures, (4) Massive coordinated packet flood overwhelming network infrastructure. This is a sophisticated multi-stage attack where devices were previously infected (likely via Mirai or similar botnet malware) and are now being commanded to participate in a distributed attack. IMMEDIATE ACTION: All devices quarantined, network isolated, forensic analysis initiated, ISP notification sent.'
+            };
+
+            // Show detection results
+            showDetectionResults(networkScenario);
+
+            // Add to history
+            detectionHistory.push({
+                name: networkScenario.name,
+                threat: true,
+                packets: packetCount,
+                time: new Date().toLocaleTimeString(),
+                confidence: networkScenario.confidence
+            });
+            updateHistoryChart();
+
+            // Update stats
+            threatsCount += 4; // Count as 4 threats (one per device)
+            document.getElementById('threatsBlocked').textContent = threatsCount;
+            flRoundCount++;
+            document.getElementById('flRounds').textContent = flRoundCount;
+
+            // Update accuracy
+            const currentAccuracy = parseFloat(document.getElementById('modelAccuracy').textContent);
+            const newAccuracy = Math.min(99.5, currentAccuracy + 0.2);
+            document.getElementById('modelAccuracy').textContent = newAccuracy.toFixed(1) + '%';
+            document.getElementById('dashboardAccuracy').textContent = newAccuracy.toFixed(1) + '%';
+
+            // Clear network activity after delay
+            setTimeout(() => {
+                document.querySelectorAll('.iot-device').forEach(device => {
+                    device.classList.remove('under-attack');
+                });
+                clearInterval(connectionInterval);
+                drawConnections();
+            }, 4000);
+        }
+
+        function resetSimulation() {
+            if (!confirm('Are you sure you want to reset the simulation? All statistics will be cleared.')) {
+                return;
+            }
+
+            // Reset counters
+            flRoundCount = 0;
+            threatsCount = 0;
+            totalPackets = 0;
+            detectionHistory = [];
+            selectedDevice = null;
+
+            // Reset device stats
+            Object.keys(deviceStats).forEach(deviceNum => {
+                deviceStats[deviceNum] = {
+                    name: deviceStats[deviceNum].name,
+                    attacks: 0,
+                    packets: 0,
+                    lastActivity: null
+                };
+            });
+
+            // Reset UI
+            document.getElementById('flRounds').textContent = '0';
+            document.getElementById('threatsBlocked').textContent = '0';
+            document.getElementById('totalPackets').textContent = '0';
+            document.getElementById('modelAccuracy').textContent = '91.2%';
+            document.getElementById('dashboardAccuracy').textContent = '91.2%';
+            document.getElementById('inferenceTime').textContent = '83ms';
+
+            // Clear device selections
+            document.querySelectorAll('.device-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById('deviceStats').classList.remove('show');
+
+            // Clear visualizations
+            document.querySelectorAll('.iot-device').forEach(device => {
+                device.classList.remove('under-attack', 'transmitting');
+            });
+            document.getElementById('alertContainer').innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #999;">
+                    <p style="font-size: 3em; margin-bottom: 15px;">🎯</p>
+                    <p style="font-size: 1.2em;">Monitoring network traffic...</p>
+                    <p style="margin-top: 10px;">Simulate an attack to see detection in action</p>
+                </div>
+            `;
+
+            // Reset FL steps
+            document.querySelectorAll('.fl-step').forEach(step => {
+                step.classList.remove('active', 'complete');
+                step.querySelector('.fl-step-status').textContent = 
+                    step.id === 'fl-step1' ? 'Ready' : 'Waiting';
+            });
+
+            // Clear history chart
+            updateHistoryChart();
+
+            // Redraw connections
+            drawConnections();
+
+            // Select first device by default
+            selectDevice(1);
+        }
+
+        function exportData() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                statistics: {
+                    flRounds: flRoundCount,
+                    threatsBlocked: threatsCount,
+                    totalPackets: totalPackets,
+                    modelAccuracy: document.getElementById('modelAccuracy').textContent,
+                    inferenceTime: document.getElementById('inferenceTime').textContent
+                },
+                deviceStats: deviceStats,
+                detectionHistory: detectionHistory
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `federated-ids-simulation-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Show notification
+            alert('Data exported successfully!');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Number keys 1-4 to select devices
+            if (e.key >= '1' && e.key <= '4') {
+                selectDevice(parseInt(e.key));
+            }
+            // R to reset
+            if (e.key === 'r' || e.key === 'R') {
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    resetSimulation();
+                }
+            }
+            // E to export
+            if (e.key === 'e' || e.key === 'E') {
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    exportData();
+                }
+            }
+        });
+
+        // Initialize connection lines and canvas
+        window.onload = function() {
+            // Initialize canvas
+            canvas = document.getElementById('connectionCanvas');
+            if (canvas) {
+                ctx = canvas.getContext('2d');
+                const topology = document.getElementById('topology');
+                
+                function resizeCanvas() {
+                    if (topology) {
+                        canvas.width = topology.offsetWidth;
+                        canvas.height = topology.offsetHeight;
+                        drawConnections();
+                    }
+                }
+                
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+                
+                // Redraw connections periodically
+                setInterval(drawConnections, 500);
+            }
+            
+            selectDevice(1); // Select first device by default
+        };
+    </script>
+</body>
+</html>
