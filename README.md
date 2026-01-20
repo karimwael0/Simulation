@@ -14,7 +14,9 @@ A web-based simulation demonstrating a Federated Learning Intrusion Detection Sy
 
 ## 🚀 Live Demo
 
-Visit the [GitHub Pages deployment](https://YOUR_USERNAME.github.io/Simulation/) to see the simulation in action.
+Visit the [GitHub Pages deployment](https://karimwael0.github.io/Simulation/) to see the simulation in action.
+
+**Note**: GitHub Pages needs to be enabled in your repository settings. See setup instructions below.
 
 ## 🛠️ Technologies Used
 
